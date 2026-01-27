@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   balanceCard: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryLight,
     borderRadius: 20,
     padding: spacing.xl,
     marginBottom: spacing.xl,

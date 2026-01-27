@@ -8,7 +8,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
       }}
-      tabBar={(props) => <CustomTabs {...props} />}
+      tabBar={(props) => <CustomTabs {...props}  />}
     >
       {/* Thứ tự: Home -> Statistics -> Wallet -> Profile */}
       <Tabs.Screen
