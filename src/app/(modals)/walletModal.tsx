@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { X, Wallet } from "phosphor-react-native";
+import { X, Wallet, Trash } from "phosphor-react-native";
 
 import ModalWrapper from "../../../components/ModalWrapper";
 import Input from "../../../components/Input";
@@ -23,9 +23,16 @@ import { scale, verticalScale } from "../../../utils/styling";
 import { ImageFile } from "../../../services/imageService";
 import {
   createOrUpdateWallet,
-  getWalletById,
+  deleteWallet,
   WalletData,
 } from "../../../services/walletService";
+
+// Params từ màn hình Wallet
+interface WalletParams {
+  id?: string;
+  name?: string;
+  image?: string;
+}
 
 interface WalletState {
   name: string;
@@ -35,8 +42,15 @@ interface WalletState {
 const WalletModal = () => {
   const router = useRouter();
   const { user } = useAuth();
-  const params = useLocalSearchParams<{ walletId?: string }>();
-  const isEditing = !!params.walletId;
+  
+  // Lấy params từ router (dữ liệu ví cũ nếu đang sửa)
+  const params = useLocalSearchParams();
+  const oldWallet = {
+    id: params.id as string | undefined,
+    name: params.name as string | undefined,
+    image: params.image as string | undefined,
+  };
+  const isEditing = !!oldWallet?.id;
 
   const [isLoading, setIsLoading] = useState(false);
   const [wallet, setWallet] = useState<WalletState>({
@@ -44,26 +58,15 @@ const WalletModal = () => {
     image: null,
   });
 
-  // Load dữ liệu ví nếu đang sửa
+  // Prefill form với dữ liệu cũ nếu đang sửa
   useEffect(() => {
-    if (isEditing && params.walletId) {
-      loadWalletData(params.walletId);
+    if (isEditing && oldWallet) {
+      setWallet({
+        name: oldWallet.name || "",
+        image: oldWallet.image || null,
+      });
     }
-  }, [params.walletId]);
-
-  const loadWalletData = async (walletId: string) => {
-    try {
-      const result = await getWalletById(walletId);
-      if (result.success && result.data && !Array.isArray(result.data)) {
-        setWallet({
-          name: result.data.name,
-          image: result.data.image || null,
-        });
-      }
-    } catch (error) {
-      console.error("Error loading wallet:", error);
-    }
-  };
+  }, [oldWallet?.id]);
 
   // Hàm xử lý submit form
   const handleSubmit = async () => {
@@ -86,8 +89,8 @@ const WalletModal = () => {
       };
 
       // Nếu đang sửa, thêm ID
-      if (isEditing && params.walletId) {
-        walletData.id = params.walletId;
+      if (isEditing && oldWallet?.id) {
+        walletData.id = oldWallet.id;
       }
 
       const result = await createOrUpdateWallet(user.uid, walletData);
@@ -108,6 +111,40 @@ const WalletModal = () => {
     }
   };
 
+  // Hàm xử lý xóa ví
+  const handleDelete = () => {
+    if (!oldWallet?.id) return;
+
+    Alert.alert(
+      "Xác nhận xóa",
+      "Bạn có chắc chắn muốn xóa ví này?\n\nLưu ý: Tất cả giao dịch liên quan đến ví này cũng sẽ bị xóa.",
+      [
+        { text: "Hủy", style: "cancel" },
+        {
+          text: "Xóa",
+          style: "destructive",
+          onPress: async () => {
+            setIsLoading(true);
+            try {
+              const result = await deleteWallet(oldWallet.id!);
+              if (result.success) {
+                Alert.alert("Thành công", "Đã xóa ví thành công!", [
+                  { text: "OK", onPress: () => router.back() },
+                ]);
+              } else {
+                Alert.alert("Lỗi", result.error || "Không thể xóa ví");
+              }
+            } catch (error) {
+              Alert.alert("Lỗi", "Đã xảy ra lỗi. Vui lòng thử lại.");
+            } finally {
+              setIsLoading(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <ModalWrapper>
       <KeyboardAvoidingView
@@ -118,8 +155,22 @@ const WalletModal = () => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          {/* Header với nút đóng */}
+          {/* Header với nút đóng và nút xóa */}
           <View style={styles.header}>
+            {/* Nút xóa - chỉ hiển thị khi đang sửa */}
+            {isEditing ? (
+              <TouchableOpacity
+                onPress={handleDelete}
+                style={styles.deleteButton}
+                disabled={isLoading}
+              >
+                <Trash size={scale(22)} color={colors.error} weight="bold" />
+              </TouchableOpacity>
+            ) : (
+              <View style={styles.placeholder} />
+            )}
+
+            {/* Nút đóng */}
             <TouchableOpacity
               onPress={() => router.back()}
               style={styles.closeButton}
@@ -229,8 +280,21 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: "row",
-    justifyContent: "flex-end",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: spacing.md,
+  },
+  placeholder: {
+    width: scale(40),
+    height: scale(40),
+  },
+  deleteButton: {
+    width: scale(40),
+    height: scale(40),
+    borderRadius: radius.lg,
+    backgroundColor: colors.neutral700,
+    justifyContent: "center",
+    alignItems: "center",
   },
   closeButton: {
     width: scale(40),
