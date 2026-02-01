@@ -21,6 +21,18 @@ export default function ModalsLayout() {
           presentation: "modal",
         }}
       />
+      <Stack.Screen
+        name="transactionModal"
+        options={{
+          presentation: "modal",
+        }}
+      />
+      <Stack.Screen
+        name="searchModal"
+        options={{
+          presentation: "modal",
+        }}
+      />
     </Stack>
   );
 }

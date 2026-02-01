@@ -11,6 +11,8 @@ import {
   query,
   where,
   Timestamp,
+  writeBatch,
+  limit,
 } from "firebase/firestore";
 import { db } from "../config/firebase";
 import { uploadFileToCloudinary, ImageFile, isLocalFile } from "./imageService";
@@ -24,6 +26,18 @@ export interface WalletData {
   totalIncome?: number;
   totalExpense?: number;
   created?: Date | Timestamp;
+}
+
+// Type cho Wallet lấy từ Firestore (dùng với useFetchData)
+export interface WalletType {
+  id: string;
+  name: string;
+  image?: string;
+  amount: number;
+  totalIncome: number;
+  totalExpense: number;
+  created: Date;
+  userId: string;
 }
 
 export interface WalletResponse {
@@ -222,8 +236,61 @@ export const getWalletById = async (walletId: string): Promise<ServiceResult> =>
   }
 };
 
+// Collection reference cho transactions
+const TRANSACTIONS_COLLECTION = "transactions";
+
 /**
- * Xóa ví
+ * Xóa tất cả giao dịch liên quan đến một ví
+ * Sử dụng batch để xóa theo lô, tối ưu hiệu suất
+ * @param walletId - ID của ví
+ * @returns Số giao dịch đã xóa
+ */
+const deleteTransactionsByWalletId = async (
+  walletId: string
+): Promise<number> => {
+  let totalDeleted = 0;
+  const BATCH_SIZE = 500; // Firestore giới hạn 500 operations per batch
+
+  // Sử dụng vòng lặp while để xóa theo batch
+  // Vì số lượng giao dịch có thể rất lớn
+  while (true) {
+    // Query transactions theo walletId, giới hạn BATCH_SIZE mỗi lần
+    const transactionsQuery = query(
+      collection(db, TRANSACTIONS_COLLECTION),
+      where("walletId", "==", walletId),
+      limit(BATCH_SIZE)
+    );
+
+    const snapshot = await getDocs(transactionsQuery);
+
+    // Nếu không còn giao dịch nào thì thoát
+    if (snapshot.empty) {
+      break;
+    }
+
+    // Tạo batch để xóa
+    const batch = writeBatch(db);
+    snapshot.docs.forEach((docSnapshot) => {
+      batch.delete(docSnapshot.ref);
+    });
+
+    // Commit batch
+    await batch.commit();
+    totalDeleted += snapshot.size;
+
+    console.log(`Đã xóa ${snapshot.size} giao dịch của ví ${walletId}`);
+
+    // Nếu số lượng ít hơn BATCH_SIZE thì đã hết
+    if (snapshot.size < BATCH_SIZE) {
+      break;
+    }
+  }
+
+  return totalDeleted;
+};
+
+/**
+ * Xóa ví và tất cả giao dịch liên quan (Cascade Delete)
  * @param walletId - ID của ví cần xóa
  * @returns Kết quả xóa
  */
@@ -233,10 +300,23 @@ export const deleteWallet = async (walletId: string): Promise<ServiceResult> => 
       return { success: false, error: "Thiếu ID ví" };
     }
 
+    // Kiểm tra ví có tồn tại không
     const walletRef = doc(db, WALLETS_COLLECTION, walletId);
+    const walletSnap = await getDoc(walletRef);
+
+    if (!walletSnap.exists()) {
+      return { success: false, error: "Ví không tồn tại" };
+    }
+
+    // Bước 1: Xóa tất cả giao dịch liên quan đến ví (Cascade Delete)
+    console.log(`Bắt đầu xóa giao dịch của ví ${walletId}...`);
+    const deletedCount = await deleteTransactionsByWalletId(walletId);
+    console.log(`Đã xóa tổng cộng ${deletedCount} giao dịch`);
+
+    // Bước 2: Xóa ví
     await deleteDoc(walletRef);
 
-    console.log("Đã xóa ví:", walletId);
+    console.log(`Đã xóa ví ${walletId} và ${deletedCount} giao dịch liên quan`);
     return { success: true };
   } catch (error: any) {
     console.error("Lỗi deleteWallet:", error);

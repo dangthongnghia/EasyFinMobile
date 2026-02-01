@@ -3,23 +3,27 @@ import React from "react";
 import { StatusBar } from "expo-status-bar";
 import { ScreenWrapperProps } from "../types";
 import { colors } from "../constants/theme";
-import { verticalScale } from "../utils/styling";
 
-const { height } = Dimensions.get("window");
+const { height: screenHeight } = Dimensions.get("window");
 
 const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   children,
   style,
-  bg = colors.background,
+  bg = colors.neutral900,
 }) => {
-  // iOS: 6% của chiều cao màn hình, Android: 50px cố định
-  const paddingTop = Platform.OS === "ios" ? height * 0.06 : verticalScale(50);
+  // Tính toán paddingTop dựa trên platform
+  let paddingTop = Platform.OS === "ios" 
+    ? screenHeight * 0.06  // iOS: 6% chiều cao màn hình
+    : 20;                   // Android: 20px
 
   return (
     <View
       style={[
-        styles.container,
-        { paddingTop, backgroundColor: bg },
+        {
+          flex: 1,
+          paddingTop,
+          backgroundColor: bg,
+        },
         style,
       ]}
     >

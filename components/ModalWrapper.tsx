@@ -16,8 +16,10 @@ const ModalWrapper: React.FC<ModalWrapperProps> = ({
 }) => {
   // Xử lý padding động tùy theo hệ điều hành
   // iOS cần khoảng cách lớn hơn do tai thỏ và home indicator
-  const paddingTop = Platform.OS === "ios" ? verticalScale(50) : verticalScale(20);
-  const paddingBottom = Platform.OS === "ios" ? verticalScale(30) : verticalScale(20);
+  // Android: padding = 0 để giao diện đồng nhất
+  const paddingTop = Platform.OS === "ios" ? verticalScale(50) : 0;
+  const paddingBottom = Platform.OS === "ios" ? verticalScale(30) : 0;
+  const paddingHorizontal = Platform.OS === "ios" ? spacing.lg : spacing.md;
 
   return (
     <View
@@ -27,6 +29,7 @@ const ModalWrapper: React.FC<ModalWrapperProps> = ({
           backgroundColor,
           paddingTop,
           paddingBottom,
+          paddingHorizontal,
         },
         style,
       ]}
@@ -40,7 +43,6 @@ const ModalWrapper: React.FC<ModalWrapperProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: spacing.lg,
   },
 });
 

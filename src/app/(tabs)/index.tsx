@@ -1,13 +1,86 @@
-import React from "react";
-import { View, StyleSheet, ScrollView } from "react-native";
+// src/app/(tabs)/index.tsx
+// Trang chủ - Home Screen
+
+import React, { useMemo } from "react";
+import { View, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
+import { useRouter } from "expo-router";
+import Animated, { FadeInDown, FadeInRight } from "react-native-reanimated";
+import { MagnifyingGlass, Plus, Receipt } from "phosphor-react-native";
+import { where, orderBy, limit } from "firebase/firestore";
+
 import ScreenWrapper from "../../../components/ScreenWrapper";
 import Typo from "../../../components/Typo";
-import { colors, spacing } from "../../../constants/theme";
+import HomeCard from "../../../components/HomeCard";
+import TransactionItem, { TransactionType } from "../../../components/TransactionItem";
+import Loading from "../../../components/Loading";
 import { useAuth } from "../../../context/authContext";
-import { verticalScale } from "../../../utils/styling";
+import useFetchData from "../../../hooks/useFetchData";
+import { colors, spacing, radius } from "../../../constants/theme";
+import { scale, verticalScale } from "../../../utils/styling";
+import { WalletType } from "../../../services/walletService";
 
 const Home = () => {
+  const router = useRouter();
   const { user } = useAuth();
+
+  // Fetch wallets để tính tổng
+  const { data: wallets, loading: walletsLoading } = useFetchData<WalletType>(
+    "wallets",
+    user?.uid ? [where("userId", "==", user.uid)] : []
+  );
+
+  // Fetch giao dịch gần đây (giới hạn 5)
+  const { data: transactions, loading: transactionsLoading } =
+    useFetchData<TransactionType>(
+      "transactions",
+      user?.uid
+        ? [where("userId", "==", user.uid), orderBy("date", "desc"), limit(5)]
+        : []
+    );
+
+  // Tính toán tổng số liệu từ wallets
+  const stats = useMemo(() => {
+    const totalBalance = wallets.reduce((sum, w) => sum + (w.amount || 0), 0);
+    const totalIncome = wallets.reduce(
+      (sum, w) => sum + (w.totalIncome || 0),
+      0
+    );
+    const totalExpense = wallets.reduce(
+      (sum, w) => sum + (w.totalExpense || 0),
+      0
+    );
+    return { totalBalance, totalIncome, totalExpense };
+  }, [wallets]);
+
+  // Mở modal thêm giao dịch
+  const handleAddTransaction = () => {
+    router.push("/(modals)/transactionModal");
+  };
+
+  // Mở chi tiết giao dịch
+  const handleTransactionPress = (item: TransactionType) => {
+    router.push({
+      pathname: "/(modals)/transactionModal",
+      params: {
+        id: item.id,
+        type: item.type,
+        amount: item.amount.toString(),
+        category: item.category,
+        description: item.description || "",
+        walletId: item.walletId,
+        date: item.date.toISOString(),
+        image: item.image || "",
+      },
+    });
+  };
+
+  // Mở modal tìm kiếm
+  const handleOpenSearch = () => {
+    router.push("/(modals)/searchModal");
+  };
+
+  // Loading state
+  const isLoading = walletsLoading || transactionsLoading;
 
   return (
     <ScreenWrapper>
@@ -17,57 +90,103 @@ const Home = () => {
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
-        <View style={styles.header}>
+        <Animated.View
+          entering={FadeInDown.delay(100).springify()}
+          style={styles.header}
+        >
           <View>
             <Typo size={14} color={colors.neutral400}>
               Xin chào,
             </Typo>
-            <Typo size={20} fontWeight="700" color={colors.text}>
+            <Typo size={22} fontWeight="700" color={colors.text}>
               {user?.name || "Người dùng"}
             </Typo>
           </View>
-        </View>
+          <TouchableOpacity
+            style={styles.searchButton}
+            activeOpacity={0.7}
+            onPress={handleOpenSearch}
+          >
+            <MagnifyingGlass
+              size={scale(22)}
+              color={colors.white}
+              weight="bold"
+            />
+          </TouchableOpacity>
+        </Animated.View>
 
-        {/* Balance Card */}
-        <View style={styles.balanceCard}>
-          <Typo size={14} color={colors.white} style={{ opacity: 0.8 }}>
-            Tổng số dư
-          </Typo>
-          <Typo size={32} fontWeight="700" color={colors.white}>
-            0 ₫
-          </Typo>
-          <View style={styles.balanceRow}>
-            <View style={styles.balanceItem}>
-              <Typo size={12} color={colors.white} style={{ opacity: 0.7 }}>
-                Thu nhập
-              </Typo>
-              <Typo size={16} fontWeight="600" color={colors.success}>
-                +0 ₫
-              </Typo>
-            </View>
-            <View style={styles.balanceItem}>
-              <Typo size={12} color={colors.white} style={{ opacity: 0.7 }}>
-                Chi tiêu
-              </Typo>
-              <Typo size={16} fontWeight="600" color={colors.error}>
-                -0 ₫
-              </Typo>
-            </View>
-          </View>
-        </View>
+        {/* Home Card - Stats */}
+        <HomeCard
+          totalBalance={stats.totalBalance}
+          totalIncome={stats.totalIncome}
+          totalExpense={stats.totalExpense}
+          loading={walletsLoading}
+        />
 
         {/* Recent Transactions */}
-        <View style={styles.section}>
-          <Typo size={18} fontWeight="600" color={colors.text}>
-            Giao dịch gần đây
-          </Typo>
-          <View style={styles.emptyState}>
-            <Typo size={14} color={colors.neutral400} textAlign="center">
-              Chưa có giao dịch nào.{"\n"}Hãy thêm giao dịch đầu tiên!
+        <Animated.View
+          entering={FadeInDown.delay(400).springify()}
+          style={styles.transactionsSection}
+        >
+          <View style={styles.sectionHeader}>
+            <Typo size={18} fontWeight="700" color={colors.text}>
+              Giao dịch gần đây
             </Typo>
+            <TouchableOpacity activeOpacity={0.7}>
+              <Typo size={14} color={colors.primary}>
+                Xem tất cả
+              </Typo>
+            </TouchableOpacity>
           </View>
-        </View>
+
+          {isLoading ? (
+            <View style={styles.loadingContainer}>
+              <Loading />
+            </View>
+          ) : transactions.length > 0 ? (
+            <View style={styles.transactionsList}>
+              {transactions.map((item, index) => (
+                <TransactionItem
+                  key={item.id}
+                  item={item}
+                  index={index}
+                  onPress={handleTransactionPress}
+                />
+              ))}
+            </View>
+          ) : (
+            <View style={styles.emptyState}>
+              <Receipt
+                size={scale(50)}
+                color={colors.neutral600}
+                weight="thin"
+              />
+              <Typo
+                size={14}
+                color={colors.neutral400}
+                textAlign="center"
+                style={styles.emptyText}
+              >
+                Chưa có giao dịch nào.{"\n"}Hãy thêm giao dịch đầu tiên!
+              </Typo>
+            </View>
+          )}
+        </Animated.View>
       </ScrollView>
+
+      {/* Floating Action Button */}
+      <Animated.View
+        entering={FadeInRight.delay(600).springify()}
+        style={styles.fabContainer}
+      >
+        <TouchableOpacity
+          style={styles.fab}
+          onPress={handleAddTransaction}
+          activeOpacity={0.8}
+        >
+          <Plus size={scale(28)} color={colors.white} weight="bold" />
+        </TouchableOpacity>
+      </Animated.View>
     </ScreenWrapper>
   );
 };
@@ -86,29 +205,59 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: spacing.lg,
   },
-  balanceCard: {
-    backgroundColor: colors.primaryLight,
-    borderRadius: 20,
-    padding: spacing.xl,
-    marginBottom: spacing.xl,
+  searchButton: {
+    width: scale(44),
+    height: scale(44),
+    borderRadius: radius.lg,
+    backgroundColor: colors.neutral800,
+    justifyContent: "center",
+    alignItems: "center",
   },
-  balanceRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+  transactionsSection: {
     marginTop: spacing.lg,
   },
-  balanceItem: {
-    flex: 1,
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: spacing.md,
   },
-  section: {
-    marginBottom: spacing.xl,
+  transactionsList: {
+    gap: spacing.sm,
+  },
+  loadingContainer: {
+    paddingVertical: verticalScale(40),
+    alignItems: "center",
   },
   emptyState: {
-    backgroundColor: colors.neutral800,
-    borderRadius: 12,
-    padding: spacing.xl,
-    marginTop: spacing.md,
     alignItems: "center",
+    paddingVertical: verticalScale(40),
+    backgroundColor: colors.neutral800,
+    borderRadius: radius.lg,
+  },
+  emptyText: {
+    marginTop: spacing.md,
+  },
+  // Floating Action Button
+  fabContainer: {
+    position: "absolute",
+    bottom: verticalScale(100),
+    right: spacing.lg,
+    paddingTop: 20,
+  },
+  fab: {
+    width: scale(60),
+    height: scale(60),
+    borderRadius: scale(30),
+    backgroundColor: colors.primary,
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.4,
+    shadowRadius: 10,
+    elevation: 8,
+    paddingTop: 2,
   },
 });
 
