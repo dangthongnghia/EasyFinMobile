@@ -33,6 +33,12 @@ export default function ModalsLayout() {
           presentation: "modal",
         }}
       />
+      <Stack.Screen
+        name="aiChatModal"
+        options={{
+          presentation: "modal",
+        }}
+      />
     </Stack>
   );
 }

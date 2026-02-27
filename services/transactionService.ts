@@ -166,39 +166,8 @@ export const createOrUpdateTransaction = async (
         throw new Error("Ví không tồn tại");
       }
 
-      const walletData = walletSnap.data();
-
-      // Kiểm tra số dư ví nếu là chi tiêu (expense)
-      if (transactionData.type === "expense" && !isEditing) {
-        const currentBalance = walletData?.amount || 0;
-        if (currentBalance < transactionData.amount) {
-          throw new Error("Ví không đủ số dư để thực hiện giao dịch này");
-        }
-      }
-
-      // Kiểm tra số dư khi sửa giao dịch
-      if (transactionData.type === "expense" && isEditing && oldTransaction) {
-        const currentBalance = walletData?.amount || 0;
-        // Tính số dư sau khi hoàn tác giao dịch cũ và áp dụng giao dịch mới
-        let projectedBalance = currentBalance;
-        
-        if (oldTransaction.walletId === transactionData.walletId) {
-          // Cùng ví: tính toán chênh lệch
-          if (oldTransaction.type === "expense") {
-            projectedBalance += oldTransaction.amount; // Hoàn lại số tiền cũ
-          } else {
-            projectedBalance -= oldTransaction.amount; // Trừ đi thu nhập cũ
-          }
-          projectedBalance -= transactionData.amount; // Trừ chi tiêu mới
-        } else {
-          // Khác ví: chỉ cần kiểm tra ví mới
-          projectedBalance -= transactionData.amount;
-        }
-
-        if (projectedBalance < 0) {
-          throw new Error("Ví không đủ số dư để thực hiện giao dịch này");
-        }
-      }
+      // Cho phép số dư ví âm nếu không đủ tiền
+      // Không cần kiểm tra số dư trước khi chi tiêu
 
       let transactionRef;
 
@@ -357,20 +326,8 @@ export const deleteTransaction = async (
         throw new Error("Ví không tồn tại");
       }
 
-      const walletData = walletSnap.data();
-      const currentBalance = walletData?.amount || 0;
-
-      // Validation: Kiểm tra số dư nếu xóa thu nhập
-      // Nếu xóa thu nhập mà số dư không đủ (đã tiêu hết) thì chặn
-      if (transactionData.type === "income") {
-        const projectedBalance = currentBalance - transactionData.amount;
-        if (projectedBalance < 0) {
-          throw new Error(
-            "Không thể xóa giao dịch này vì số dư ví sẽ bị âm. " +
-            "Vui lòng xóa các khoản chi tiêu trước."
-          );
-        }
-      }
+      // Cho phép số dư ví âm khi xóa thu nhập
+      // Không cần kiểm tra số dư
 
       // Hoàn tác số dư ví
       if (transactionData.type === "income") {

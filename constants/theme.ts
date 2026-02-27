@@ -9,6 +9,39 @@ export const colors = {
   secondaryLight: "#60A5FA",
   secondaryDark: "#2563EB",
 
+  // Accent colors
+  rose: "#F43F5E",
+  roseLight: "#FB7185",
+  roseDark: "#E11D48",
+
+  orange: "#F97316",
+  orangeLight: "#FB923C",
+  orangeDark: "#EA580C",
+
+  purple: "#A855F7",
+  purpleLight: "#C084FC",
+  purpleDark: "#9333EA",
+
+  cyan: "#06B6D4",
+  cyanLight: "#22D3EE",
+  cyanDark: "#0891B2",
+
+  yellow: "#FACC15",
+  yellowLight: "#FDE047",
+  yellowDark: "#EAB308",
+
+  pink: "#EC4899",
+  pinkLight: "#F472B6",
+  pinkDark: "#DB2777",
+
+  teal: "#14B8A6",
+  tealLight: "#2DD4BF",
+  tealDark: "#0D9488",
+
+  indigo: "#6366F1",
+  indigoLight: "#818CF8",
+  indigoDark: "#4F46E5",
+
   // Neutral colors
   neutral50: "#FAFAFA",
   neutral100: "#F5F5F5",
