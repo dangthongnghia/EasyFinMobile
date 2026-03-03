@@ -309,10 +309,10 @@ const TransactionModal = () => {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-            <X size={24} color={colors.white} weight="bold" />
+            <X size={24} color={colors.text} weight="bold" />
           </TouchableOpacity>
 
-          <Typo size={18} fontWeight="700" color={colors.white}>
+          <Typo size={18} fontWeight="700" color={colors.text}>
             {isEditing ? "Sửa giao dịch" : "Thêm giao dịch"}
           </Typo>
 
@@ -353,7 +353,7 @@ const TransactionModal = () => {
                 selectedTextStyle={styles.selectedTextStyle}
                 containerStyle={styles.dropdownContainer}
                 itemTextStyle={styles.itemTextStyle}
-                activeColor={colors.neutral700}
+                activeColor={colors.neutral100}
                 data={transactionTypes}
                 maxHeight={200}
                 labelField="label"
@@ -405,7 +405,7 @@ const TransactionModal = () => {
                 selectedTextStyle={styles.selectedTextStyle}
                 containerStyle={styles.dropdownContainer}
                 itemTextStyle={styles.itemTextStyle}
-                activeColor={colors.neutral700}
+                activeColor={colors.neutral100}
                 data={walletOptions}
                 maxHeight={250}
                 labelField="label"
@@ -436,7 +436,7 @@ const TransactionModal = () => {
                   selectedTextStyle={styles.selectedTextStyle}
                   containerStyle={styles.dropdownContainer}
                   itemTextStyle={styles.itemTextStyle}
-                  activeColor={colors.neutral700}
+                  activeColor={colors.neutral100}
                   data={categoryOptions}
                   maxHeight={300}
                   labelField="label"
@@ -468,7 +468,7 @@ const TransactionModal = () => {
                   selectedTextStyle={styles.selectedTextStyle}
                   containerStyle={styles.dropdownContainer}
                   itemTextStyle={styles.itemTextStyle}
-                  activeColor={colors.neutral700}
+                  activeColor={colors.neutral100}
                   data={categoryOptions}
                   maxHeight={300}
                   labelField="label"
@@ -500,7 +500,7 @@ const TransactionModal = () => {
                 <Calendar size={scale(20)} color={colors.neutral400} />
                 <Typo
                   size={14}
-                  color={colors.white}
+                  color={colors.text}
                   style={{ marginLeft: spacing.sm, flex: 1 }}
                 >
                   {formatDateDisplay(transaction.date)}
@@ -517,7 +517,7 @@ const TransactionModal = () => {
                     display={Platform.OS === "ios" ? "spinner" : "default"}
                     onChange={onDateChange}
                     maximumDate={new Date()}
-                    textColor={colors.white}
+                    textColor={colors.text}
                   />
                   {/* Nút OK cho iOS */}
                   {Platform.OS === "ios" && (
@@ -605,13 +605,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingBottom: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.neutral800,
+    borderBottomColor: colors.neutral200,
   },
   closeButton: {
     width: scale(44),
     height: scale(44),
     borderRadius: radius.full,
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.neutral100,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -619,7 +619,7 @@ const styles = StyleSheet.create({
     width: scale(44),
     height: scale(44),
     borderRadius: radius.full,
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.neutral100,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -637,8 +637,10 @@ const styles = StyleSheet.create({
   },
   // Dropdown Styles
   dropdown: {
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.white,
     borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.neutral200,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
     height: verticalScale(54),
@@ -656,14 +658,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   selectedTextStyle: {
-    color: colors.white,
+    color: colors.text,
     fontSize: 14,
   },
   dropdownContainer: {
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.white,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.neutral700,
+    borderColor: colors.neutral200,
     marginTop: spacing.xs,
   },
   itemTextStyle: {
@@ -678,8 +680,10 @@ const styles = StyleSheet.create({
   datePickerButton: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.white,
     borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.neutral200,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
     height: verticalScale(54),
@@ -688,7 +692,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: spacing.md,
     marginTop: spacing.sm,
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.neutral100,
     borderRadius: radius.md,
   },
   // Button Container

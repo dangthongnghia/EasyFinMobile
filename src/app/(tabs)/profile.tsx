@@ -177,7 +177,7 @@ const Profile = () => {
           textAlign="center"
           style={styles.version}
         >
-          EasyFin v1.0.0
+          EasyFin v1.0.2
         </Typo>
       </ScrollView>
     </ScreenWrapper>
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     width: scale(100),
     height: scale(100),
     borderRadius: scale(50),
-    backgroundColor: colors.neutral700,
+    backgroundColor: colors.neutral200,
   },
   optionsSection: {
     marginBottom: spacing.xl,
@@ -217,10 +217,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.white,
     borderRadius: radius.lg,
     padding: spacing.md,
     marginBottom: spacing.sm,
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
   optionLeft: {
     flexDirection: "row",

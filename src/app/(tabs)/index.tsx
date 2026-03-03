@@ -5,7 +5,7 @@ import React, { useMemo } from "react";
 import { View, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import Animated, { FadeInDown, FadeInRight } from "react-native-reanimated";
-import { MagnifyingGlass, Plus, Receipt } from "phosphor-react-native";
+import { MagnifyingGlass, Plus, Receipt, Sparkle } from "phosphor-react-native";
 import { where, orderBy, limit } from "firebase/firestore";
 
 import ScreenWrapper from "../../../components/ScreenWrapper";
@@ -56,6 +56,9 @@ const Home = () => {
   const handleAddTransaction = () => {
     router.push("/(modals)/transactionModal");
   };
+  const handleChatWithAI = () => {
+    router.push("/(modals)/aiChatModal");
+  };
 
   // Mở chi tiết giao dịch
   const handleTransactionPress = (item: TransactionType) => {
@@ -77,6 +80,11 @@ const Home = () => {
   // Mở modal tìm kiếm
   const handleOpenSearch = () => {
     router.push("/(modals)/searchModal");
+  };
+
+  // Mở modal AI Chat
+  const handleOpenAIChat = () => {
+    router.push("/(modals)/aiChatModal");
   };
 
   // Loading state
@@ -102,17 +110,32 @@ const Home = () => {
               {user?.name || "Người dùng"}
             </Typo>
           </View>
-          <TouchableOpacity
-            style={styles.searchButton}
-            activeOpacity={0.7}
-            onPress={handleOpenSearch}
-          >
-            <MagnifyingGlass
-              size={scale(22)}
-              color={colors.white}
-              weight="bold"
-            />
-          </TouchableOpacity>
+          <View style={styles.headerActions}>
+            {/* AI Chat Button */}
+            <TouchableOpacity
+              style={styles.headerButton}
+              activeOpacity={0.7}
+              onPress={handleOpenAIChat}
+            >
+              <Sparkle
+                size={scale(22)}
+                color={colors.primary}
+                weight="fill"
+              />
+            </TouchableOpacity>
+            {/* Search Button */}
+            <TouchableOpacity
+              style={styles.headerButton}
+              activeOpacity={0.7}
+              onPress={handleOpenSearch}
+            >
+              <MagnifyingGlass
+                size={scale(22)}
+                color={colors.text}
+                weight="bold"
+              />
+            </TouchableOpacity>
+          </View>
         </Animated.View>
 
         {/* Home Card - Stats */}
@@ -205,13 +228,23 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: spacing.lg,
   },
-  searchButton: {
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  headerButton: {
     width: scale(44),
     height: scale(44),
     borderRadius: radius.lg,
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.white,
     justifyContent: "center",
     alignItems: "center",
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 3,
   },
   transactionsSection: {
     marginTop: spacing.lg,
@@ -232,8 +265,13 @@ const styles = StyleSheet.create({
   emptyState: {
     alignItems: "center",
     paddingVertical: verticalScale(40),
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.white,
     borderRadius: radius.lg,
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
   },
   emptyText: {
     marginTop: spacing.md,

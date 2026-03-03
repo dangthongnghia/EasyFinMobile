@@ -114,9 +114,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   inputContainer: {
-    backgroundColor: colors.neutral700,
+    backgroundColor: colors.neutral100,
     borderWidth: 2,
-    borderColor: colors.neutral600,
+    borderColor: colors.neutral300,
     borderStyle: "dashed",
     borderRadius: radius.lg,
     justifyContent: "center",
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   image: {
-    backgroundColor: colors.neutral700,
+    backgroundColor: colors.neutral100,
   },
   clearButton: {
     position: "absolute",

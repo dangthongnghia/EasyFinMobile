@@ -12,12 +12,13 @@ interface ModalWrapperProps {
 const ModalWrapper: React.FC<ModalWrapperProps> = ({
   children,
   style,
-  backgroundColor = colors.neutral900,
+  backgroundColor = colors.background,
 }) => {
   // Xử lý padding động tùy theo hệ điều hành
-  // iOS cần khoảng cách lớn hơn do tai thỏ và home indicator
-  // Android: padding = 0 để giao diện đồng nhất
-  const paddingTop = Platform.OS === "ios" ? verticalScale(50) : 0;
+  // Android: dùng StatusBar.currentHeight để tránh tràn lên status bar
+  const paddingTop = Platform.OS === "ios"
+    ? verticalScale(50)
+    : (StatusBar.currentHeight || 0) + verticalScale(10);
   const paddingBottom = Platform.OS === "ios" ? verticalScale(30) : 0;
   const paddingHorizontal = Platform.OS === "ios" ? spacing.lg : spacing.md;
 
@@ -34,7 +35,7 @@ const ModalWrapper: React.FC<ModalWrapperProps> = ({
         style,
       ]}
     >
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
       {children}
     </View>
   );

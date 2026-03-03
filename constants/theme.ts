@@ -1,38 +1,71 @@
 export const colors = {
-  // Primary colors
-  primary: "#22C55E", // Green
-  primaryLight: "#4ADE80",
-  primaryDark: "#16A34A",
+  // Primary colors — Emerald Green (tượng trưng cho đồng tiền)
+  primary: "#10B981",
+  primaryLight: "#6EE7B7",
+  primaryDark: "#059669",
 
   // Secondary colors
   secondary: "#3B82F6", // Blue
   secondaryLight: "#60A5FA",
   secondaryDark: "#2563EB",
 
-  // Neutral colors
-  neutral50: "#FAFAFA",
-  neutral100: "#F5F5F5",
-  neutral200: "#E5E5E5",
-  neutral300: "#D4D4D4",
-  neutral400: "#A3A3A3",
-  neutral500: "#737373",
-  neutral600: "#525252",
-  neutral700: "#404040",
-  neutral800: "#262626",
-  neutral900: "#171717",
+  // Accent colors
+  rose: "#F43F5E",
+  roseLight: "#FB7185",
+  roseDark: "#E11D48",
 
-  // Background
-  background: "#171717",
-  surface: "#262626",
-  surfaceLight: "#404040",
+  orange: "#F97316",
+  orangeLight: "#FB923C",
+  orangeDark: "#EA580C",
+
+  purple: "#A855F7",
+  purpleLight: "#C084FC",
+  purpleDark: "#9333EA",
+
+  cyan: "#06B6D4",
+  cyanLight: "#22D3EE",
+  cyanDark: "#0891B2",
+
+  yellow: "#FACC15",
+  yellowLight: "#FDE047",
+  yellowDark: "#EAB308",
+
+  pink: "#EC4899",
+  pinkLight: "#F472B6",
+  pinkDark: "#DB2777",
+
+  teal: "#14B8A6",
+  tealLight: "#2DD4BF",
+  tealDark: "#0D9488",
+
+  indigo: "#6366F1",
+  indigoLight: "#818CF8",
+  indigoDark: "#4F46E5",
+
+  // Neutral colors (light theme scale)
+  neutral50: "#F9FAFB",
+  neutral100: "#F3F4F6",
+  neutral200: "#E5E7EB",
+  neutral300: "#D1D5DB",
+  neutral400: "#9CA3AF",
+  neutral500: "#6B7280",
+  neutral600: "#4B5563",
+  neutral700: "#374151",
+  neutral800: "#1F2937",
+  neutral900: "#111827",
+
+  // Background — xanh nhạt tượng trưng cho tài chính
+  background: "#F0FDF4",
+  surface: "#FFFFFF",
+  surfaceLight: "#ECFDF5",
 
   // Text
-  text: "#FFFFFF",
-  textLight: "#A3A3A3",
-  textDark: "#171717",
+  text: "#1A1A2E",
+  textLight: "#6B7280",
+  textDark: "#111827",
 
   // Semantic colors
-  success: "#22C55E",
+  success: "#10B981",
   warning: "#F59E0B",
   error: "#EF4444",
   info: "#3B82F6",

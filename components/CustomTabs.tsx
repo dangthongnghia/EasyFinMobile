@@ -88,14 +88,20 @@ const CustomTabs: React.FC<BottomTabBarProps> = ({
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.white,
     borderTopWidth: 1,
-    borderTopColor: colors.neutral700,
+    borderTopColor: colors.neutral200,
     // Chiều cao linh hoạt theo platform
     height: verticalScale(Platform.OS === "ios" ? 73 : 55),
     paddingBottom: Platform.OS === "ios" ? verticalScale(20) : 0,
     alignItems: "center",
     justifyContent: "space-around",
+    // Shadow nhẹ phía trên
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 8,
   },
   tabItem: {
     flex: 1,

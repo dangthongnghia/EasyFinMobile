@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: colors.neutral700,
+    backgroundColor: colors.neutral200,
   },
   dividerText: {
     marginHorizontal: spacing.md,

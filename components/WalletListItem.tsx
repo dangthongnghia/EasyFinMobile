@@ -58,7 +58,7 @@ const WalletListItem: React.FC<WalletListItemProps> = ({
           <Typo size={16} fontWeight="600" color={colors.text} numberOfLines={1}>
             {item.name}
           </Typo>
-          <Typo size={12} color={colors.neutral400}>
+          <Typo size={12} color={colors.textLight}>
             Số dư hiện tại
           </Typo>
         </View>
@@ -82,16 +82,21 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.white,
     borderRadius: radius.xl,
     padding: spacing.md,
     marginBottom: spacing.sm,
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
   },
   iconContainer: {
     width: scale(50),
     height: scale(50),
     borderRadius: radius.lg,
-    backgroundColor: colors.neutral700,
+    backgroundColor: colors.surfaceLight,
     justifyContent: "center",
     alignItems: "center",
     overflow: "hidden",

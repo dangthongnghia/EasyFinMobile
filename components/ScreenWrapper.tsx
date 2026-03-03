@@ -9,10 +9,10 @@ const { height: screenHeight } = Dimensions.get("window");
 const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   children,
   style,
-  bg = colors.neutral900,
+  bg = colors.background,
 }) => {
   // Tính toán paddingTop dựa trên platform
-  let paddingTop = Platform.OS === "ios" 
+  let paddingTop = Platform.OS === "ios"
     ? screenHeight * 0.06  // iOS: 6% chiều cao màn hình
     : 20;                   // Android: 20px
 
@@ -27,16 +27,10 @@ const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
         style,
       ]}
     >
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       {children}
     </View>
   );
 };
 
 export default ScreenWrapper;
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});

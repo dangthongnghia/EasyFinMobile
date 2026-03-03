@@ -167,36 +167,27 @@ export const createOrUpdateTransaction = async (
       }
 
       const walletData = walletSnap.data();
+      const currentBalance = walletData.amount || 0;
 
-      // Kiểm tra số dư ví nếu là chi tiêu (expense)
-      if (transactionData.type === "expense" && !isEditing) {
-        const currentBalance = walletData?.amount || 0;
-        if (currentBalance < transactionData.amount) {
-          throw new Error("Ví không đủ số dư để thực hiện giao dịch này");
-        }
-      }
+      // Kiểm tra số dư khi chi tiêu
+      if (transactionData.type === "expense") {
+        let effectiveExpense = transactionData.amount;
 
-      // Kiểm tra số dư khi sửa giao dịch
-      if (transactionData.type === "expense" && isEditing && oldTransaction) {
-        const currentBalance = walletData?.amount || 0;
-        // Tính số dư sau khi hoàn tác giao dịch cũ và áp dụng giao dịch mới
-        let projectedBalance = currentBalance;
-        
-        if (oldTransaction.walletId === transactionData.walletId) {
-          // Cùng ví: tính toán chênh lệch
+        // Nếu đang sửa, tính chênh lệch thực tế
+        if (isEditing && oldTransaction) {
           if (oldTransaction.type === "expense") {
-            projectedBalance += oldTransaction.amount; // Hoàn lại số tiền cũ
+            // Sửa chi tiêu: chỉ kiểm tra phần tăng thêm
+            effectiveExpense = transactionData.amount - oldTransaction.amount;
           } else {
-            projectedBalance -= oldTransaction.amount; // Trừ đi thu nhập cũ
+            // Đổi từ thu nhập sang chi tiêu: cần hoàn lại thu nhập + trừ chi tiêu
+            effectiveExpense = transactionData.amount + oldTransaction.amount;
           }
-          projectedBalance -= transactionData.amount; // Trừ chi tiêu mới
-        } else {
-          // Khác ví: chỉ cần kiểm tra ví mới
-          projectedBalance -= transactionData.amount;
         }
 
-        if (projectedBalance < 0) {
-          throw new Error("Ví không đủ số dư để thực hiện giao dịch này");
+        if (effectiveExpense > 0 && effectiveExpense > currentBalance) {
+          throw new Error(
+            `Số dư không đủ! Số dư hiện tại: ${currentBalance.toLocaleString("vi-VN")} đ`
+          );
         }
       }
 
@@ -357,20 +348,8 @@ export const deleteTransaction = async (
         throw new Error("Ví không tồn tại");
       }
 
-      const walletData = walletSnap.data();
-      const currentBalance = walletData?.amount || 0;
-
-      // Validation: Kiểm tra số dư nếu xóa thu nhập
-      // Nếu xóa thu nhập mà số dư không đủ (đã tiêu hết) thì chặn
-      if (transactionData.type === "income") {
-        const projectedBalance = currentBalance - transactionData.amount;
-        if (projectedBalance < 0) {
-          throw new Error(
-            "Không thể xóa giao dịch này vì số dư ví sẽ bị âm. " +
-            "Vui lòng xóa các khoản chi tiêu trước."
-          );
-        }
-      }
+      // Cho phép số dư ví âm khi xóa thu nhập
+      // Không cần kiểm tra số dư
 
       // Hoàn tác số dư ví
       if (transactionData.type === "income") {
@@ -630,7 +609,7 @@ export const fetchWeeklyStats = async (
     // Tính khoảng thời gian 7 ngày
     const today = new Date();
     today.setHours(23, 59, 59, 999);
-    
+
     const startOfWeek = getStartOfWeek(today);
 
     // Query giao dịch trong tuần
@@ -648,7 +627,7 @@ export const fetchWeeklyStats = async (
     // Tạo khung dữ liệu cho 7 ngày
     const weekData: Map<string, DayStats> = new Map();
     const dayLabels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-    
+
     // Khởi tạo dữ liệu cho mỗi ngày trong tuần
     for (let i = 0; i < 7; i++) {
       const date = new Date(startOfWeek);
@@ -665,7 +644,7 @@ export const fetchWeeklyStats = async (
       const data = doc.data();
       const transactionDate = data.date?.toDate() ?? new Date();
       const dayLabel = getDayLabel(transactionDate);
-      
+
       const stats = weekData.get(dayLabel);
       if (stats) {
         if (data.type === "income") {
@@ -697,10 +676,10 @@ export const fetchWeeklyStats = async (
         {
           value: stats.income,
           label: dayLabel,
-          frontColor: "#22c55e", // Success color
+          frontColor: "#10B981", // Success color
           spacing: 2,
           labelWidth: 30,
-          labelTextStyle: { color: "#a3a3a3", fontSize: 11 },
+          labelTextStyle: { color: "#6B7280", fontSize: 11 },
         },
         {
           value: stats.expense,
@@ -742,7 +721,7 @@ export const fetchMonthlyStats = async (
     // Tính khoảng thời gian 12 tháng
     const today = new Date();
     today.setHours(23, 59, 59, 999);
-    
+
     const startDate = new Date(today);
     startDate.setMonth(startDate.getMonth() - 11);
     startDate.setDate(1);
@@ -763,7 +742,7 @@ export const fetchMonthlyStats = async (
     // Tạo khung dữ liệu cho 12 tháng
     const monthData: Map<string, MonthStats> = new Map();
     const monthLabels: string[] = [];
-    
+
     for (let i = 0; i < 12; i++) {
       const date = new Date(startDate);
       date.setMonth(startDate.getMonth() + i);
@@ -781,7 +760,7 @@ export const fetchMonthlyStats = async (
       const data = doc.data();
       const transactionDate = data.date?.toDate() ?? new Date();
       const key = `${transactionDate.getFullYear()}-${transactionDate.getMonth()}`;
-      
+
       const stats = monthData.get(key);
       if (stats) {
         if (data.type === "income") {
@@ -813,10 +792,10 @@ export const fetchMonthlyStats = async (
         {
           value: stats.income,
           label: stats.month,
-          frontColor: "#22c55e",
+          frontColor: "#10B981",
           spacing: 2,
           labelWidth: 28,
-          labelTextStyle: { color: "#a3a3a3", fontSize: 10 },
+          labelTextStyle: { color: "#6B7280", fontSize: 10 },
         },
         {
           value: stats.expense,
@@ -895,7 +874,7 @@ export const fetchYearlyStats = async (
     // Tạo khung dữ liệu cho các năm
     const yearData: Map<number, YearStats> = new Map();
     const years: number[] = [];
-    
+
     for (let year = startYear; year <= currentYear; year++) {
       years.push(year);
       yearData.set(year, { year: year.toString(), income: 0, expense: 0 });
@@ -909,7 +888,7 @@ export const fetchYearlyStats = async (
       const data = doc.data();
       const transactionDate = data.date?.toDate() ?? new Date();
       const year = transactionDate.getFullYear();
-      
+
       const stats = yearData.get(year);
       if (stats) {
         if (data.type === "income") {
@@ -941,10 +920,10 @@ export const fetchYearlyStats = async (
         {
           value: stats.income,
           label: year.toString(),
-          frontColor: "#22c55e",
+          frontColor: "#10B981",
           spacing: 2,
           labelWidth: 40,
-          labelTextStyle: { color: "#a3a3a3", fontSize: 11 },
+          labelTextStyle: { color: "#6B7280", fontSize: 11 },
         },
         {
           value: stats.expense,
@@ -967,5 +946,147 @@ export const fetchYearlyStats = async (
       success: false,
       error: error.message || "Không thể lấy thống kê năm.",
     };
+  }
+};
+
+// ============ Spending Analysis ============
+
+export interface SpendingAnalysis {
+  category: string;
+  categoryLabel: string;
+  totalAmount: number;
+  transactionCount: number;
+  percentOfTotal: number;
+  isAbnormal: boolean;
+  suggestion: string;
+}
+
+export interface AnalysisResult {
+  success: boolean;
+  data?: {
+    totalExpense: number;
+    abnormalCategories: SpendingAnalysis[];
+    overallTip: string;
+  };
+  error?: string;
+}
+
+/**
+ * Phân tích chi tiêu theo danh mục trong tháng hiện tại
+ * Cảnh báo nếu một danh mục chiếm > 30% tổng chi tiêu hoặc có > 5 giao dịch
+ */
+export const analyzeSpendingByCategory = async (
+  userId: string,
+  currentCategory: string,
+  categoryLabel: string
+): Promise<AnalysisResult> => {
+  try {
+    if (!userId) {
+      return { success: false, error: "Thiếu thông tin người dùng" };
+    }
+
+    // Lấy ngày đầu tháng hiện tại
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    // Lấy tất cả giao dịch trong tháng (lọc type trong code để tránh composite index)
+    const transactionsQuery = query(
+      collection(db, TRANSACTIONS_COLLECTION),
+      where("userId", "==", userId),
+      where("date", ">=", Timestamp.fromDate(startOfMonth)),
+      orderBy("date", "desc")
+    );
+
+    const querySnapshot = await getDocs(transactionsQuery);
+
+    if (querySnapshot.empty) {
+      return { success: true, data: { totalExpense: 0, abnormalCategories: [], overallTip: "" } };
+    }
+
+    // Phân tích theo danh mục (chỉ lấy expense)
+    const categoryMap: Record<string, { total: number; count: number }> = {};
+    let totalExpense = 0;
+
+    querySnapshot.forEach((doc) => {
+      const data = doc.data();
+      // Lọc chỉ expense trong code
+      if (data.type !== "expense") return;
+
+      const cat = data.category;
+      const amount = data.amount || 0;
+
+      if (!categoryMap[cat]) {
+        categoryMap[cat] = { total: 0, count: 0 };
+      }
+      categoryMap[cat].total += amount;
+      categoryMap[cat].count++;
+      totalExpense += amount;
+    });
+
+    if (totalExpense === 0) {
+      return { success: true, data: { totalExpense: 0, abnormalCategories: [], overallTip: "" } };
+    }
+
+    // Tìm danh mục bất thường
+    const abnormalCategories: SpendingAnalysis[] = [];
+    const tips: Record<string, string> = {
+      coffee: "☕ Bạn đang chi khá nhiều cho cà phê & đồ uống. Thử pha cà phê tại nhà để tiết kiệm nhé!",
+      eating_out: "🍽️ Chi tiêu ăn uống ngoài hơi cao. Cân nhắc nấu ăn tại nhà vài ngày trong tuần!",
+      shopping: "🛍️ Mua sắm tháng này hơi nhiều rồi. Hãy cân nhắc trước khi mua thêm nhé!",
+      entertainment: "🎬 Chi phí giải trí khá cao. Thử tìm các hoạt động miễn phí hoặc chi phí thấp!",
+      transport: "🚗 Chi phí di chuyển cao. Cân nhắc sử dụng phương tiện công cộng để tiết kiệm!",
+      bills: "💡 Hóa đơn tháng này hơi cao. Kiểm tra lại các dịch vụ đang sử dụng nhé!",
+      health: "💊 Chi phí y tế khá nhiều. Đừng quên chăm sóc sức khỏe phòng ngừa!",
+    };
+
+    // Kiểm tra danh mục hiện tại
+    const currentCatData = categoryMap[currentCategory];
+    if (currentCatData) {
+      const percent = (currentCatData.total / totalExpense) * 100;
+      const isAbnormal = percent > 30 || currentCatData.count >= 5;
+
+      if (isAbnormal) {
+        abnormalCategories.push({
+          category: currentCategory,
+          categoryLabel: categoryLabel,
+          totalAmount: currentCatData.total,
+          transactionCount: currentCatData.count,
+          percentOfTotal: Math.round(percent),
+          isAbnormal: true,
+          suggestion: tips[currentCategory] || `📊 Bạn đã chi ${Math.round(percent)}% tổng chi tiêu cho ${categoryLabel}. Hãy cân nhắc điều chỉnh!`,
+        });
+      }
+    }
+
+    // Kiểm tra các danh mục khác cũng bất thường
+    for (const [cat, data] of Object.entries(categoryMap)) {
+      if (cat === currentCategory) continue;
+      const percent = (data.total / totalExpense) * 100;
+      if (percent > 40 || data.count >= 8) {
+        const label = tips[cat] ? cat : "other";
+        abnormalCategories.push({
+          category: cat,
+          categoryLabel: categoryLabel,
+          totalAmount: data.total,
+          transactionCount: data.count,
+          percentOfTotal: Math.round(percent),
+          isAbnormal: true,
+          suggestion: tips[cat] || `📊 Danh mục này chiếm ${Math.round(percent)}% chi tiêu tháng.`,
+        });
+      }
+    }
+
+    let overallTip = "";
+    if (abnormalCategories.length > 0) {
+      overallTip = "💰 Hãy xem xét phân bổ chi tiêu hợp lý hơn để tiết kiệm hiệu quả!";
+    }
+
+    return {
+      success: true,
+      data: { totalExpense, abnormalCategories, overallTip },
+    };
+  } catch (error: any) {
+    console.error("Lỗi analyzeSpendingByCategory:", error);
+    return { success: false, error: error.message };
   }
 };

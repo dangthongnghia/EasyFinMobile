@@ -22,7 +22,7 @@ import Typo from "../../../components/Typo";
 import { useAuth } from "../../../context/authContext";
 import { colors, spacing, radius } from "../../../constants/theme";
 import { scale, verticalScale } from "../../../utils/styling";
-import { getProfileImage, ImageFile } from "../../../services/imageService";
+import { getProfileImage, ImageFile, uploadFileToCloudinary, isLocalFile } from "../../../services/imageService";
 import { updateUser } from "../../../services/userService";
 
 interface UserDataState {
@@ -54,7 +54,7 @@ const ProfileModal = () => {
     try {
       // Request permission
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      
+
       if (status !== "granted") {
         Alert.alert(
           "Quyền truy cập",
@@ -104,9 +104,24 @@ const ProfileModal = () => {
         name: userData.name.trim(),
       };
 
-      // TODO: Nếu có ảnh mới từ local, cần upload lên Firebase Storage trước
-      // Hiện tại chỉ update name
-      if (typeof userData.image === "string") {
+      // Upload ảnh mới lên Cloudinary nếu là file local
+      if (userData.image && isLocalFile(userData.image)) {
+        console.log("Đang upload ảnh đại diện...");
+        const uploadResult = await uploadFileToCloudinary(
+          userData.image,
+          "avatars"
+        );
+
+        if (uploadResult.success && uploadResult.data) {
+          updateData.image = uploadResult.data;
+          console.log("Upload ảnh thành công:", uploadResult.data);
+        } else {
+          Alert.alert("Lỗi", "Không thể upload ảnh. Vui lòng thử lại.");
+          setIsLoading(false);
+          return;
+        }
+      } else if (typeof userData.image === "string") {
+        // Giữ nguyên ảnh cũ (URL)
         updateData.image = userData.image;
       }
 
@@ -249,7 +264,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.neutral100,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -267,7 +282,7 @@ const styles = StyleSheet.create({
     width: scale(120),
     height: scale(120),
     borderRadius: scale(60),
-    backgroundColor: colors.neutral700,
+    backgroundColor: colors.neutral200,
   },
   editAvatarButton: {
     position: "absolute",
@@ -280,7 +295,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 3,
-    borderColor: colors.neutral900,
+    borderColor: colors.background,
   },
   avatarHint: {
     marginTop: spacing.sm,
@@ -295,7 +310,7 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   emailContainer: {
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.neutral100,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: verticalScale(14),

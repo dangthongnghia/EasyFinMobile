@@ -29,9 +29,9 @@ const Wallet = () => {
     "wallets",
     user?.uid
       ? [
-          where("userId", "==", user.uid),
-          orderBy("created", "desc"),
-        ]
+        where("userId", "==", user.uid),
+        orderBy("created", "desc"),
+      ]
       : []
   );
 
@@ -122,7 +122,7 @@ const Wallet = () => {
   // Loading state
   if (loading) {
     return (
-      <ScreenWrapper bg={colors.black}>
+      <ScreenWrapper bg={colors.background}>
         <View style={styles.loadingContainer}>
           <Loading />
         </View>
@@ -133,7 +133,7 @@ const Wallet = () => {
   // Error state
   if (error) {
     return (
-      <ScreenWrapper bg={colors.black}>
+      <ScreenWrapper bg={colors.background}>
         <View style={styles.loadingContainer}>
           <Typo size={14} color={colors.error} textAlign="center">
             {error}
@@ -144,7 +144,7 @@ const Wallet = () => {
   }
 
   return (
-    <ScreenWrapper bg={colors.black}>
+    <ScreenWrapper bg={colors.background}>
       <FlatList
         data={wallets}
         keyExtractor={(item) => item.id}

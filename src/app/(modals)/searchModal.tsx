@@ -130,10 +130,10 @@ const SearchModal = () => {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-            <X size={24} color={colors.white} weight="bold" />
+            <X size={24} color={colors.text} weight="bold" />
           </TouchableOpacity>
 
-          <Typo size={18} fontWeight="700" color={colors.white}>
+          <Typo size={18} fontWeight="700" color={colors.text}>
             Tìm kiếm
           </Typo>
 
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     width: scale(44),
     height: scale(44),
     borderRadius: radius.lg,
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.neutral100,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -247,8 +247,10 @@ const styles = StyleSheet.create({
   searchInputWrapper: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.white,
     borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.neutral200,
     paddingHorizontal: spacing.md,
     height: verticalScale(50),
     gap: spacing.sm,

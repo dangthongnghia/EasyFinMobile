@@ -35,7 +35,7 @@ const HomeCard: React.FC<HomeCardProps> = ({
       style={styles.container}
     >
       <LinearGradient
-        colors={["#1A1A2E", "#16213E", "#0F3460"]}
+        colors={["#059669", "#10B981", "#34D399"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.cardBackground}
@@ -47,7 +47,7 @@ const HomeCard: React.FC<HomeCardProps> = ({
         {/* Header - Total Balance */}
         <View style={styles.header}>
           <View style={styles.balanceHeader}>
-            <Typo size={14} color={colors.neutral200} style={styles.opacity80}>
+            <Typo size={14} color={colors.white} style={styles.opacity80}>
               Tổng số dư
             </Typo>
             <DotsThreeVertical
@@ -67,13 +67,13 @@ const HomeCard: React.FC<HomeCardProps> = ({
           <View style={styles.statItem}>
             <View style={styles.statIcon}>
               <View style={[styles.iconCircle, styles.incomeIcon]}>
-                <ArrowDown size={scale(16)} color={colors.success} weight="bold" />
+                <ArrowDown size={scale(16)} color={colors.white} weight="bold" />
               </View>
-              <Typo size={12} color={colors.neutral200} style={styles.opacity70}>
+              <Typo size={12} color={colors.white} style={styles.opacity80}>
                 Thu nhập
               </Typo>
             </View>
-            <Typo size={16} fontWeight="700" color={colors.success}>
+            <Typo size={16} fontWeight="700" color={colors.white}>
               {displayIncome}
             </Typo>
           </View>
@@ -85,13 +85,13 @@ const HomeCard: React.FC<HomeCardProps> = ({
           <View style={styles.statItem}>
             <View style={styles.statIcon}>
               <View style={[styles.iconCircle, styles.expenseIcon]}>
-                <ArrowUp size={scale(16)} color={colors.error} weight="bold" />
+                <ArrowUp size={scale(16)} color={colors.white} weight="bold" />
               </View>
-              <Typo size={12} color={colors.neutral200} style={styles.opacity70}>
+              <Typo size={12} color={colors.white} style={styles.opacity80}>
                 Chi tiêu
               </Typo>
             </View>
-            <Typo size={16} fontWeight="700" color={colors.error}>
+            <Typo size={16} fontWeight="700" color={colors.white}>
               {displayExpense}
             </Typo>
           </View>
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     width: scale(150),
     height: scale(150),
     borderRadius: scale(75),
-    backgroundColor: "rgba(34, 197, 94, 0.1)",
+    backgroundColor: "rgba(255, 255, 255, 0.12)",
     top: -scale(30),
     right: -scale(30),
   },
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     width: scale(100),
     height: scale(100),
     borderRadius: scale(50),
-    backgroundColor: "rgba(59, 130, 246, 0.1)",
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
     bottom: -scale(20),
     left: -scale(20),
   },
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    backgroundColor: "rgba(255, 255, 255, 0.15)",
     borderRadius: radius.xl,
     padding: spacing.md,
   },
@@ -179,15 +179,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   incomeIcon: {
-    backgroundColor: "rgba(34, 197, 94, 0.2)",
+    backgroundColor: "rgba(255, 255, 255, 0.25)",
   },
   expenseIcon: {
-    backgroundColor: "rgba(239, 68, 68, 0.2)",
+    backgroundColor: "rgba(239, 68, 68, 0.35)",
   },
   divider: {
     width: 1,
     height: verticalScale(40),
-    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    backgroundColor: "rgba(255, 255, 255, 0.25)",
   },
 });
 

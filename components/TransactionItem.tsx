@@ -79,12 +79,11 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
   // Lấy thông tin category
   const category = getCategoryByValue(item.category);
   const IconComponent = category ? iconMap[category.icon] : DotsThree;
-  const bgColor = category?.bgColor || colors.neutral600;
+  const bgColor = category?.bgColor || colors.neutral400;
 
-  // Format date - hiển thị dạng ngắn gọn (ví dụ: "28 Th1")
+  // Format date
   const formatDate = (date: Date) => {
     const d = new Date(date);
-    // Chuyển Firebase Timestamp nếu cần
     const validDate = d instanceof Date && !isNaN(d.getTime()) ? d : new Date();
     return validDate.toLocaleDateString("vi-VN", {
       day: "2-digit",
@@ -116,7 +115,7 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
           </Typo>
           <Typo
             size={12}
-            color={colors.neutral400}
+            color={colors.textLight}
             numberOfLines={1}
             style={styles.description}
           >
@@ -134,7 +133,7 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
             {item.type === "income" ? "+" : "-"}
             {formatCurrency(item.amount)}
           </Typo>
-          <Typo size={11} color={colors.neutral500}>
+          <Typo size={11} color={colors.neutral400}>
             {formatDate(item.date)}
           </Typo>
         </View>
@@ -147,10 +146,16 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.white,
     borderRadius: radius.xl,
     padding: spacing.md,
     marginBottom: spacing.sm,
+    // Subtle shadow
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
   },
   iconContainer: {
     width: scale(46),

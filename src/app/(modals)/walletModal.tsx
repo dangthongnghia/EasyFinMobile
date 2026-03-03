@@ -42,7 +42,7 @@ interface WalletState {
 const WalletModal = () => {
   const router = useRouter();
   const { user } = useAuth();
-  
+
   // Lấy params từ router (dữ liệu ví cũ nếu đang sửa)
   const params = useLocalSearchParams();
   const oldWallet = {
@@ -175,7 +175,7 @@ const WalletModal = () => {
               onPress={() => router.back()}
               style={styles.closeButton}
             >
-              <X size={scale(24)} color={colors.white} weight="bold" />
+              <X size={scale(24)} color={colors.text} weight="bold" />
             </TouchableOpacity>
           </View>
 
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
     width: scale(40),
     height: scale(40),
     borderRadius: radius.lg,
-    backgroundColor: colors.neutral700,
+    backgroundColor: colors.neutral100,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     width: scale(40),
     height: scale(40),
     borderRadius: radius.lg,
-    backgroundColor: colors.neutral700,
+    backgroundColor: colors.neutral100,
     justifyContent: "center",
     alignItems: "center",
   },

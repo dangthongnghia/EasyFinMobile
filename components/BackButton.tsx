@@ -13,7 +13,7 @@ interface BackButtonProps {
 
 const BackButton: React.FC<BackButtonProps> = ({
   style,
-  iconColor = colors.white,
+  iconColor = colors.text,
   iconSize = 24,
 }) => {
   const router = useRouter();
@@ -38,6 +38,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.md,
-    backgroundColor: colors.neutral600,
+    backgroundColor: colors.neutral100,
   },
 });

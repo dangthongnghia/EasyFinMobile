@@ -177,10 +177,10 @@ const Statistics = () => {
               setActiveIndex(event.nativeEvent.selectedSegmentIndex)
             }
             style={styles.segmentedControl}
-            backgroundColor={colors.neutral800}
+            backgroundColor={colors.neutral100}
             tintColor={colors.primary}
             fontStyle={{
-              color: colors.neutral400,
+              color: colors.neutral500,
               fontSize: 14,
             }}
             activeFontStyle={{
@@ -377,10 +377,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.error,
   },
   chartContainer: {
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.white,
     borderRadius: radius.xl,
     padding: spacing.lg,
     marginBottom: spacing.lg,
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
   },
   chartHeader: {
     flexDirection: "row",
@@ -434,7 +439,7 @@ const styles = StyleSheet.create({
   },
   emptyTransactions: {
     paddingVertical: spacing.xl,
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.white,
     borderRadius: radius.xl,
     alignItems: "center",
   },

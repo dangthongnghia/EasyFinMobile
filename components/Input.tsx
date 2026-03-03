@@ -33,7 +33,7 @@ const Input: React.FC<InputProps> = ({
         ref={inputRef}
         style={styles.input}
         placeholder={placeholder}
-        placeholderTextColor={colors.neutral500}
+        placeholderTextColor={colors.neutral400}
         secureTextEntry={secureTextEntry}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
@@ -50,8 +50,10 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.neutral800,
+    backgroundColor: colors.white,
     borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.neutral200,
     paddingHorizontal: scale(spacing.md),
     height: verticalScale(54),
     gap: scale(12),
